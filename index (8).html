@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrome — LinkShare Browser</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Splash Screen (Checking Supabase Session) -->
+  <section id="splashView" class="splash-screen">
+    <svg class="chrome-logo-lg" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="#ffffff" />
+      <path d="M50 4 A46 46 0 0 1 89.8 27 L50 27 A23 23 0 0 0 27 50 L10.2 21 A46 46 0 0 1 50 4 Z" fill="#EA4335" />
+      <path d="M89.8 27 A46 46 0 0 1 50 96 L69.9 61.5 A23 23 0 0 0 50 27 Z" fill="#FBBC04" />
+      <path d="M50 96 A46 46 0 0 1 10.2 21 L30.1 55.5 A23 23 0 0 0 69.9 61.5 Z" fill="#34A853" />
+      <circle cx="50" cy="50" r="22" fill="#ffffff" />
+      <circle cx="50" cy="50" r="17" fill="#1A73E8" />
+    </svg>
+    <div class="splash-title">Chrome</div>
+    <div class="spinner"></div>
+    <div class="splash-subtitle" id="splashSubtitle">সেশন যাচাই করা হচ্ছে...</div>
+  </section>
+
+  <!-- Authentication Screen (Matches AuthScreen.kt) -->
+  <section id="authView" class="auth-screen hidden">
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <svg class="chrome-logo-md" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#ffffff" />
+          <path d="M50 4 A46 46 0 0 1 89.8 27 L50 27 A23 23 0 0 0 27 50 L10.2 21 A46 46 0 0 1 50 4 Z" fill="#EA4335" />
+          <path d="M89.8 27 A46 46 0 0 1 50 96 L69.9 61.5 A23 23 0 0 0 50 27 Z" fill="#FBBC04" />
+          <path d="M50 96 A46 46 0 0 1 10.2 21 L30.1 55.5 A23 23 0 0 0 69.9 61.5 Z" fill="#34A853" />
+          <circle cx="50" cy="50" r="22" fill="#ffffff" />
+          <circle cx="50" cy="50" r="17" fill="#1A73E8" />
+        </svg>
+        <h1 class="auth-title">Chrome</h1>
+        <p class="auth-subtitle">নিরাপদ ব্রাউজিং ও অ্যাকাউন্ট সিঙ্ক</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" id="tabLoginBtn" class="segmented-tab active" role="tab">সাইন ইন</button>
+          <button type="button" id="tabRegisterBtn" class="segmented-tab" role="tab">নতুন অ্যাকাউন্ট</button>
+        </div>
+
+        <div id="authErrorBanner" class="banner error hidden"></div>
+        <div id="authInfoBanner" class="banner info hidden"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">ইমেইল ঠিকানা</label>
+            <input type="email" id="loginEmail" class="text-input" placeholder="name@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">পাসওয়ার্ড</label>
+            <div class="input-wrap">
+              <input type="password" id="loginPassword" class="text-input has-trailing" placeholder="আপনার পাসওয়ার্ড" required />
+              <button type="button" id="toggleLoginPwdBtn" class="trailing-icon-btn" aria-label="Show password">👁</button>
+            </div>
+          </div>
+          <div class="auth-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberSessionChk" checked />
+              <span>সেশন মনে রাখুন</span>
+            </label>
+            <button type="button" id="forgotPasswordBtn" class="link-btn">পাসওয়ার্ড ভুলে গেছেন?</button>
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full">সাইন ইন করুন</button>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <label class="form-label" for="regFullName">পূর্ণ নাম</label>
+            <input type="text" id="regFullName" class="text-input" placeholder="আপনার নাম" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">ইমেইল ঠিকানা</label>
+            <input type="email" id="regEmail" class="text-input" placeholder="name@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+            <div class="input-wrap">
+              <input type="password" id="regPassword" class="text-input has-trailing" placeholder="নতুন পাসওয়ার্ড" required minlength="6" />
+              <button type="button" id="toggleRegPwdBtn" class="trailing-icon-btn" aria-label="Show password">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+            <input type="password" id="regConfirmPassword" class="text-input" placeholder="আবার পাসওয়ার্ড দিন" required minlength="6" />
+          </div>
+          <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-full">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+        </form>
+
+        <div class="divider-or">অথবা</div>
+
+        <button type="button" id="googleAuthBtn" class="btn btn-outline btn-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/>
+          </svg>
+          <span>Google দিয়ে লগইন করুন</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated App Container -->
+  <div id="appRoot" class="hidden">
+    <!-- Primary Browser Screen -->
+    <section id="browserScreen" class="app-shell">
+      <header id="chromeTopBar" class="chrome-topbar">
+        <div class="chrome-topbar-row">
+          <button type="button" id="topBackBtn" class="icon-btn" aria-label="Back" title="Back">←</button>
+          <button type="button" id="topHomeBtn" class="icon-btn" aria-label="Home" title="Home">⌂</button>
+
+          <button type="button" id="omniboxPillBtn" class="omnibox-pill" aria-label="Address bar">
+            <span id="omniboxLockIcon">🔍</span>
+            <span id="omniboxDisplayText" class="omnibox-url-text placeholder">খুঁজুন বা ওয়েব ঠিকানা লিখুন</span>
+          </button>
+
+          <button type="button" id="topRefreshBtn" class="icon-btn hidden" aria-label="Reload" title="Reload">↻</button>
+
+          <button type="button" id="tabSwitcherBtn" class="tab-count-btn" aria-label="Tabs" title="Switch tabs">
+            <span id="tabCountBadge" class="tab-count-box">1</span>
+          </button>
+
+          <div class="menu-anchor">
+            <button type="button" id="overflowMenuBtn" class="icon-btn" aria-label="More options" title="More options">⋮</button>
+            <div id="overflowMenu" class="overflow-menu hidden">
+              <div class="menu-nav-row">
+                <button type="button" id="menuForwardBtn" class="icon-btn" title="Forward">→</button>
+                <button type="button" id="menuBookmarkBtn" class="icon-btn" title="Bookmark">☆</button>
+                <button type="button" id="menuDownloadPageBtn" class="icon-btn" title="Download page">⬇</button>
+                <button type="button" id="menuReloadBtn" class="icon-btn" title="Refresh">↻</button>
+              </div>
+              <button type="button" class="menu-item" data-menu="new_tab">➕ <span data-i18n="newTab">New tab</span></button>
+              <button type="button" class="menu-item" data-menu="new_incognito">🕶️ <span data-i18n="newIncognito">New incognito tab</span></button>
+              <div class="menu-divider"></div>
+              <button type="button" class="menu-item" data-menu="bookmarks">⭐ <span data-i18n="bookmarks">Bookmarks</span></button>
+              <button type="button" class="menu-item" data-menu="history">🕘 <span data-i18n="history">History</span></button>
+              <button type="button" class="menu-item" data-menu="downloads">⬇ <span data-i18n="downloads">Downloads</span></button>
+              <button type="button" class="menu-item" data-menu="passwords">🔑 <span data-i18n="passwords">Password Manager</span></button>
+              <div class="menu-divider"></div>
+              <button type="button" class="menu-item" data-menu="desktop_site">
+                🖥️ <span data-i18n="desktopSite">Desktop site</span>
+                <span id="desktopSiteCheck" class="menu-trailing"></span>
+              </button>
+              <button type="button" class="menu-item" data-menu="find_in_page">🔎 <span data-i18n="findInPage">Find in page</span></button>
+              <button type="button" class="menu-item" data-menu="translate">🌐 <span data-i18n="translate">Translate...</span></button>
+              <button type="button" class="menu-item" data-menu="fullscreen">⛶ <span data-i18n="fullscreen">Fullscreen</span></button>
+              <button type="button" class="menu-item" data-menu="share">↗️ <span data-i18n="share">Share</span></button>
+              <div class="menu-divider"></div>
+              <button type="button" class="menu-item" data-menu="settings">⚙️ <span data-i18n="settings">Settings</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="progress-line">
+          <div id="pageProgressBar" class="progress-line-bar"></div>
+        </div>
+      </header>
+
+      <main class="browser-body">
+        <div id="incognitoBanner" class="incognito-banner hidden">
+          <span>🕶️</span>
+          <span id="incognitoBannerText">আপনি ইনকগনিটো মোডে আছেন — এই ট্যাবের ব্রাউজিং ইতিহাস সংরক্ষণ করা হবে না।</span>
+        </div>
+
+        <!-- Home / LinkShare Search Feed (shown when activeTab.url is empty) -->
+        <div id="linkShareHomeView">
+          <div class="feed-header-card">
+            <div class="container">
+              <div class="feed-brand-row">
+                <div class="feed-brand-left">
+                  <span class="feed-brand-title">LinkShare</span>
+                  <span id="livePill" class="live-pill">
+                    <span class="live-dot"></span>
+                    <span id="liveText">Sync</span>
+                  </span>
+                </div>
+                <div class="feed-actions">
+                  <a href="APK_DOWNLOAD/app-debug.apk" download class="apk-chip-link" title="Download Android APK">APK</a>
+                  <button type="button" id="connTestBtn" class="icon-btn" title="Connection Diagnostics" aria-label="Test connection">📶</button>
+                  <button type="button" id="feedRefreshBtn" class="icon-btn" title="Refresh LinkShare" aria-label="Refresh">↻</button>
+                  <div class="menu-anchor">
+                    <button type="button" id="profileAvatarBtn" class="avatar-circle-btn" aria-label="Account menu">U</button>
+                    <div id="accountDropdown" class="overflow-menu hidden">
+                      <button type="button" class="menu-item" data-acc="profile">👤 <span data-i18n="profile">Profile</span></button>
+                      <button type="button" class="menu-item" data-acc="toggle_lang">🌐 <span id="dropdownLangLabel">English</span></button>
+                      <button type="button" class="menu-item" data-acc="settings">⚙️ <span data-i18n="settings">Settings</span></button>
+                      <div class="menu-divider"></div>
+                      <button type="button" class="menu-item" data-acc="logout">🚪 <span data-i18n="logout">Log out</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="feed-search-box">
+                <span style="color: var(--primary);">🔍</span>
+                <input type="search" id="feedSearchInput" class="feed-search-input" placeholder="Search published websites..." autocomplete="off" />
+                <button type="button" id="feedClearBtn" class="icon-btn hidden" aria-label="Clear">✕</button>
+                <button type="button" id="voiceSearchBtn" class="icon-btn" title="Voice search" aria-label="Voice search">🎤</button>
+              </div>
+
+              <div id="chipsRow" class="chips-row"></div>
+            </div>
+          </div>
+
+          <div class="feed-main">
+            <div class="container">
+              <div id="resultsMeta" class="results-meta hidden"></div>
+              <div id="resultsContainer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-App Website Viewer (shown when activeTab.url is non-empty) -->
+        <div id="webViewerContainer" class="webview-shell hidden">
+          <div class="webview-notice">
+            <span id="webviewNoticeText">In-App Browser View — যদি কোনো সাইট নিরাপত্তার কারণে iframe-এ ব্লক থাকে তবে পাশের বাটনে খুলুন।</span>
+            <div style="display:flex; gap:8px;">
+              <a id="openExternalFallbackBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="min-height:32px; padding:0 12px; font-size:12px;">Open externally ↗</a>
+            </div>
+          </div>
+          <iframe id="browserIframe" class="webview-frame" title="Web Content" sandbox="allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
+        </div>
+
+        <!-- Find In Page Bar -->
+        <div id="findInPageBar" class="find-bar hidden">
+          <input type="text" id="findInput" class="text-input" style="height:40px;" placeholder="পৃষ্ঠায় খুঁজুন..." />
+          <span id="findMatchLabel" style="font-size:12px; color:var(--on-surface-variant); min-width:44px; text-align:center;">0/0</span>
+          <button type="button" id="findCloseBtn" class="icon-btn" aria-label="Close find">✕</button>
+        </div>
+
+        <!-- Bottom Navigation Bar (shown on active webpage when not fullscreen) -->
+        <nav id="chromeBottomNav" class="chrome-bottom-nav hidden" aria-label="Browser navigation">
+          <button type="button" id="botBackBtn" class="icon-btn" title="Back">←</button>
+          <button type="button" id="botForwardBtn" class="icon-btn" title="Forward">→</button>
+          <button type="button" id="botReloadBtn" class="icon-btn" title="Reload">↻</button>
+          <button type="button" id="botHomeBtn" class="icon-btn" title="Home">⌂</button>
+          <button type="button" id="botFullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button>
+        </nav>
+
+        <button type="button" id="exitFullscreenBtn" class="exit-fullscreen-pill hidden">✕ ফুল স্ক্রিন বন্ধ</button>
+      </main>
+    </section>
+
+    <!-- Omnibox Fullscreen Edit Overlay -->
+    <section id="omniboxOverlay" class="omnibox-overlay hidden">
+      <div class="omnibox-overlay-header">
+        <button type="button" id="omniboxDismissBtn" class="icon-btn" aria-label="Close">←</button>
+        <input type="text" id="omniboxOverlayInput" class="omnibox-overlay-input" placeholder="LinkShare খুঁজুন বা URL লিখুন" autocomplete="off" />
+        <button type="button" id="omniboxClearBtn" class="icon-btn hidden" aria-label="Clear">✕</button>
+        <button type="button" id="omniboxGoBtn" class="icon-btn" aria-label="Go">↵</button>
+      </div>
+      <div id="omniboxSuggestions" class="omnibox-suggestions"></div>
+    </section>
+
+    <!-- Tab Switcher Screen -->
+    <section id="tabSwitcherScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" id="tabSwitcherTitle">Tabs</div>
+        <button type="button" id="switcherNewTabBtn" class="btn btn-primary" style="min-height:38px; padding:0 14px; font-size:13px;">+ New tab</button>
+        <button type="button" id="switcherIncognitoBtn" class="icon-btn" title="New Incognito Tab">🕶️</button>
+        <button type="button" id="switcherCloseAllBtn" class="icon-btn" title="Close all tabs">🗑️</button>
+      </div>
+      <div class="subscreen-content">
+        <div id="tabsGrid" class="tabs-grid"></div>
+      </div>
+    </section>
+
+    <!-- Bookmarks Screen -->
+    <section id="bookmarksScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="bookmarks">Bookmarks</div>
+      </div>
+      <div class="subscreen-content">
+        <input type="search" id="bookmarksSearchInput" class="text-input" placeholder="Search bookmarks..." />
+        <div id="bookmarksList" class="list-card"></div>
+      </div>
+    </section>
+
+    <!-- History Screen -->
+    <section id="historyScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="history">History</div>
+        <button type="button" id="openClearDataBtn" class="btn btn-outline" style="min-height:36px; padding:0 12px; font-size:12px;">Clear data</button>
+      </div>
+      <div class="subscreen-content">
+        <input type="search" id="historySearchInput" class="text-input" placeholder="Search history..." />
+        <div id="historyList" class="list-card"></div>
+      </div>
+    </section>
+
+    <!-- Downloads Screen -->
+    <section id="downloadsScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="downloads">Downloads</div>
+        <button type="button" id="clearDownloadsBtn" class="icon-btn" title="Clear downloads">🗑️</button>
+      </div>
+      <div class="subscreen-content">
+        <div id="downloadsList" class="list-card"></div>
+      </div>
+    </section>
+
+    <!-- Password Manager Screen -->
+    <section id="passwordsScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="passwords">Password Manager</div>
+        <button type="button" id="addPasswordBtn" class="btn btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;">+ Add</button>
+      </div>
+      <div class="subscreen-content">
+        <input type="search" id="passwordsSearchInput" class="text-input" placeholder="Search saved passwords..." />
+        <div id="passwordsList" class="list-card"></div>
+      </div>
+    </section>
+
+    <!-- Settings Screen -->
+    <section id="settingsScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="settings">Settings</div>
+      </div>
+      <div class="subscreen-content">
+        <div class="section-label">Account</div>
+        <div class="list-card">
+          <div id="settingsProfileRow" class="list-row clickable">
+            <div id="settingsAvatar" class="avatar-circle-btn">U</div>
+            <div class="list-row-text">
+              <div id="settingsProfileName" class="list-row-title">User</div>
+              <div id="settingsProfileEmail" class="list-row-sub">email@example.com</div>
+            </div>
+            <span>›</span>
+          </div>
+        </div>
+
+        <div class="section-label">Appearance &amp; Language</div>
+        <div class="list-card">
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">Theme</div>
+              <div class="list-row-sub">System, Light, or Dark</div>
+            </div>
+            <select id="themeModeSelect" class="text-input" style="width:130px; height:40px;">
+              <option value="SYSTEM">System</option>
+              <option value="LIGHT">Light</option>
+              <option value="DARK">Dark</option>
+            </select>
+          </div>
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">বাংলা ভাষা / Bengali UI</div>
+              <div class="list-row-sub">Toggle Bengali &amp; English interface</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="langSwitchChk" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-label">Privacy &amp; Security</div>
+        <div class="list-card">
+          <div id="settingsPasswordsRow" class="list-row clickable">
+            <div class="list-row-text">
+              <div class="list-row-title">Password Manager</div>
+              <div class="list-row-sub">Manage saved site credentials</div>
+            </div>
+            <span>›</span>
+          </div>
+          <div id="settingsClearDataRow" class="list-row clickable">
+            <div class="list-row-text">
+              <div class="list-row-title">Clear browsing data</div>
+              <div class="list-row-sub">History, cookies, and cached data</div>
+            </div>
+            <span>›</span>
+          </div>
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">Always use HTTPS</div>
+              <div class="list-row-sub">Upgrade URLs to HTTPS automatically</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="httpsSwitchChk" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">Safe Browsing</div>
+              <div class="list-row-sub">Block unsafe schemes &amp; warn on risks</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="safeBrowsingSwitchChk" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">Block pop-ups</div>
+              <div class="list-row-sub">Prevent sites from opening unwanted pop-ups</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="popupsSwitchChk" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-label">About</div>
+        <div class="list-card">
+          <div class="list-row">
+            <div class="list-row-text">
+              <div class="list-row-title">Chrome + LinkShare Web Edition</div>
+              <div class="list-row-sub">Supabase Real-Time Sync • RLS Protected</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile Screen -->
+    <section id="profileScreen" class="subscreen hidden">
+      <div class="subscreen-topbar">
+        <button type="button" class="icon-btn subscreen-back" aria-label="Back">←</button>
+        <div class="subscreen-title" data-i18n="profile">Profile</div>
+      </div>
+      <div class="subscreen-content">
+        <div class="auth-card" style="text-align:center;">
+          <div id="profileAvatarLg" class="profile-avatar-lg">U</div>
+          <div id="profileEmailLabel" style="font-size:13px; color:var(--on-surface-variant); margin-bottom:14px;"></div>
+          <div class="form-group" style="text-align:left;">
+            <label class="form-label" for="profileNameInput">পূর্ণ নাম / Full Name</label>
+            <input type="text" id="profileNameInput" class="text-input" />
+          </div>
+          <button type="button" id="saveProfileBtn" class="btn btn-primary btn-full" style="margin-bottom:10px;">প্রোফাইল আপডেট করুন</button>
+        </div>
+
+        <div class="auth-card">
+          <div class="modal-title" style="font-size:16px;">নতুন পাসওয়ার্ড সেট / পরিবর্তন</div>
+          <div class="form-group">
+            <input type="password" id="profileNewPassInput" class="text-input" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" />
+          </div>
+          <div class="form-group">
+            <input type="password" id="profileConfirmPassInput" class="text-input" placeholder="পাসওয়ার্ড নিশ্চিত করুন" />
+          </div>
+          <button type="button" id="updatePasswordBtn" class="btn btn-outline btn-full">পাসওয়ার্ড সংরক্ষণ করুন</button>
+        </div>
+
+        <button type="button" id="profileLogoutBtn" class="btn btn-danger btn-full">লগআউট করুন (Sign Out)</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
